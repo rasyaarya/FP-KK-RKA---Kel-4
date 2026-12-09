@@ -10,6 +10,9 @@ Sebelum menulis atau menjalankan kode, **wajib baca dan patuhi [EXPERIMENT_RULES
 - `EXPERIMENT_RULES.md` — Kontrak protokol eksperimen bersama.
 - `cell2cell.csv` — Dataset resmi Cell2Cell (51.047 baris, 56 fitur prediktor, target `Churn`).
 - `run_bpso.py` + `results_bpso_folds.csv` + `results_bpso_summary.json` — Implementasi dan hasil eksperimen **BPSO** (selesai).
+- `bpso_experiment.ipynb` — Notebook BPSO dengan implementasi optimizer dan opsi menjalankan ulang pipeline.
+- `results_gwo_folds.csv` + `results_gwo_summary.json` — Hasil GWO.
+- `results_gwo_bpso_comparison.csv` — Komparasi terpisah GWO–BPSO berdasarkan ringkasan mean/SD, waktu, fitur, dan cache.
 - `main.typ`, `references.bib`, `main.pdf` — Naskah laporan IEEE 2-kolom (Typst).
 - `flowchart_eksperimen_ieee.png`, `flowchart_bpso_sa_ieee.png` — Flowchart standar IEEE (16:9).
 
@@ -21,6 +24,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Untuk melihat ringkasan BPSO, buka `bpso_experiment.ipynb` dari repository ini. Secara default notebook memakai hasil yang sudah tersimpan; ubah `RUN_BPSO = True` untuk menjalankan atau melanjutkan eksperimen BPSO ke folder `notebook_results_bpso/`. Komparasi GWO–BPSO tersedia terpisah di `results_gwo_bpso_comparison.csv`.
 
 Buat skrip baru mengikuti pola `run_bpso.py` dengan memanggil `run_nested_cv_experiment` dari `experiment_core.py`:
 - **GWO biner:** `run_gwo.py` → menghasilkan `results_gwo_folds.csv` & `results_gwo_summary.json`

@@ -33,4 +33,12 @@ Buat skrip baru mengikuti pola `run_bpso.py` dengan memanggil `run_nested_cv_exp
 - **GA:** `run_ga.py` → menghasilkan `results_ga_folds.csv` & `results_ga_summary.json`
 - **Hibrida BPSO + SA:** `run_bpso_sa.py` → menghasilkan `results_bpso_sa_folds.csv` & `results_bpso_sa_summary.json`
 
+Untuk menjalankan SA pada kedua classifier dan ketiga seed resmi:
+
+```bash
+python run_sa.py
+```
+
+SA memakai suhu awal `0.005` dan pendinginan geometrik `T *= 0.97`, dengan 1 evaluasi awal + 99 tetangga per fold. Hasil per fold tersimpan otomatis; jalankan perintah yang sama untuk melanjutkan. Jika mengubah setelan SA, gunakan `--out-dir` baru agar hasilnya tidak tercampur dengan checkpoint lama.
+
 Sebelum `git push`, selalu jalankan `git pull --rebase` terlebih dahulu.

@@ -1,0 +1,45 @@
+{
+  "mode": "smoke",
+  "n_rows": 2000,
+  "dataset_sha256": "0b88b90e8f9a53cc2b1618740ecbc92dba5f572bc5489d90534ec53a1be0caf7",
+  "notebook_code_sha256": "6ad6c5301c49c2bf4e5fac3f864232c30b3b91a07fdc5870777849cb99d00254",
+  "experiment_core_sha256": "c08693c2ee14b9b1a9c7f72f88a1aad8edaf45db191c28cd4557268c4dda36c1",
+  "configs": {
+    "C0": 0.005,
+    "C1": 0.0025,
+    "C2": 0.01
+  },
+  "fixed": {
+    "n_wolves": 10,
+    "gwo_evals": 15,
+    "sa_evals": 5,
+    "cooling": 0.5471171626403382
+  },
+  "seeds": [
+    42
+  ],
+  "classifiers": [
+    "KNN",
+    "RF"
+  ],
+  "budget": 20,
+  "screen_fraction": 0.25,
+  "tie_margin": 1e-12,
+  "rng": {
+    "outer": "seed",
+    "inner": "seed*10+fold",
+    "screen": "seed*1000+fold",
+    "optimizer": "seed*100+fold"
+  },
+  "versions": {
+    "python": "3.13.7",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1"
+  },
+  "platform": {
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count": 20
+  }
+}

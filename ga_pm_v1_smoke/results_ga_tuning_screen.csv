@@ -1,0 +1,7 @@
+method,classifier,seed,outer_fold,config_id,params,best_fitness,eval_count,cache_hits,subset_n,tuning_seconds,chosen
+ga,KNN,42,0,C0,"{""p_mutation"": 0.017857142857142856, ""pop_size"": 10, ""n_elite"": 1, ""tournament_k"": 3, ""p_crossover"": 0.9}",0.6976897432259895,20,2,333,0.5087563999999816,True
+ga,KNN,42,0,C1,"{""p_mutation"": 0.008928571428571428, ""pop_size"": 10, ""n_elite"": 1, ""tournament_k"": 3, ""p_crossover"": 0.9}",0.6976897432259895,20,2,333,0.4732189000000062,False
+ga,KNN,42,0,C2,"{""p_mutation"": 0.03571428571428571, ""pop_size"": 10, ""n_elite"": 1, ""tournament_k"": 3, ""p_crossover"": 0.9}",0.6976897432259895,20,1,333,0.4902159000000097,False
+ga,RF,42,0,C0,"{""p_mutation"": 0.017857142857142856, ""pop_size"": 10, ""n_elite"": 1, ""tournament_k"": 3, ""p_crossover"": 0.9}",0.7131550522648084,20,3,333,5.151933799999995,True
+ga,RF,42,0,C1,"{""p_mutation"": 0.008928571428571428, ""pop_size"": 10, ""n_elite"": 1, ""tournament_k"": 3, ""p_crossover"": 0.9}",0.7131550522648084,20,3,333,5.013546000000019,False
+ga,RF,42,0,C2,"{""p_mutation"": 0.03571428571428571, ""pop_size"": 10, ""n_elite"": 1, ""tournament_k"": 3, ""p_crossover"": 0.9}",0.7131550522648084,20,1,333,5.661596300000042,False

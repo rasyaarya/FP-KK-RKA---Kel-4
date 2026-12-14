@@ -1,10 +1,15 @@
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
 
 import numpy as np
 
-from experiment_core import MAX_EVALS
-from run_sa import sa_optimize
+SRC = Path(__file__).resolve().parents[1] / "src"
+sys.path[:0] = [str(SRC / "utils"), str(SRC / "runners")]
+
+from experiment_core import MAX_EVALS  # noqa: E402
+from run_sa import sa_optimize  # noqa: E402
 
 
 class RecordingEvaluator:

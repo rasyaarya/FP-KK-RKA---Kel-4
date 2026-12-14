@@ -1,7 +1,32 @@
+# Lingkungan Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+
+# OS & editor
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Log & tool lokal
 *.log
 /.omp/
+
+# Keluaran yang dapat dibuat ulang dari notebook (bukan hasil resmi)
+results/reruns/
+results/analysis/presentasi_cell2cell/
+results/tuning/*_smoke/
+results/main/*_smoke.*
+results/figures/*_smoke.*
+src/runners/cell2cell_sa/
+*.part
+
+# Dataset: data/raw/cell2cell.csv (26 MB) SENGAJA tetap di-commit agar
+# hasil dapat direproduksi (hash-nya diverifikasi oleh notebook tuning).
+# Dataset tambahan yang besar taruh di data/external/ (diabaikan git).
+data/external/
+data/interim/

@@ -10,12 +10,16 @@ Follows Kennedy & Eberhart (1997), main.typ, and EXPERIMENT_RULES.md:
 from __future__ import annotations
 
 import argparse
-import os
+import sys
+from pathlib import Path
 from typing import Tuple
 
 import numpy as np
 
-from experiment_core import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))
+
+from paths import DATA_CSV, RESULTS_MAIN  # noqa: E402
+from experiment_core import (  # noqa: E402
     BudgetedFitnessEvaluator,
     SEEDS,
     repair_zero_mask,
@@ -97,12 +101,12 @@ def main():
     parser = argparse.ArgumentParser(description="Run BPSO feature selection on Cell2Cell.")
     parser.add_argument(
         "--csv",
-        default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "cell2cell.csv"),
+        default=str(DATA_CSV),
         help="Path to cell2cell.csv",
     )
     parser.add_argument(
         "--out-dir",
-        default=os.path.dirname(os.path.abspath(__file__)),
+        default=str(RESULTS_MAIN),
         help="Directory to save results CSV/JSON",
     )
     parser.add_argument(

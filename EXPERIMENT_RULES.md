@@ -1,12 +1,12 @@
 # EXPERIMENT_RULES.md — Kontrak Eksperimen Bersama (Kelompok 4 · Final Project KK)
 
 > **Instruksi untuk AI Coding Agent & Anggota Kelompok:**  
-> Wajib patuhi **seluruh aturan di bawah ini tanpa pengecualian** agar hasil eksperimen dari 5 metode (**GWO biner, SA, BPSO, GA, dan Hibrida BPSO + SA**) dapat dibandingkan secara adil dan digabungkan langsung ke Tabel 3 laporan IEEE (`main.typ`). Jangan mengubah library, seed, preprocessing, hyperparameter classifier, atau rumus agregasi di luar kontrak ini.
+> Wajib patuhi **seluruh aturan di bawah ini tanpa pengecualian** agar hasil eksperimen dari 5 metode (**GWO biner, SA, BPSO, GA, dan Hibrida BPSO + SA**) dapat dibandingkan secara adil dan digabungkan langsung ke Tabel 3 laporan IEEE (`report/typst/main.typ`). Jangan mengubah library, seed, preprocessing, hyperparameter classifier, atau rumus agregasi di luar kontrak ini.
 
 ---
 
 ## 1. Dataset & Representasi Mask (56-bit)
-- **File dataset:** `cell2cell.csv` (51.047 baris, 57 kolom: target `Churn` + 56 fitur prediktor, 0 missing value).
+- **File dataset:** `data/raw/cell2cell.csv` (51.047 baris, 57 kolom: target `Churn` + 56 fitur prediktor, 0 missing value).
 - **Urutan 56 bit mask:** Mengikuti **urutan kolom asli di `cell2cell.csv`** setelah kolom `Churn` dibuang (`FEATURE_COLS = [c for c in df.columns if c != 'Churn']`).
 - **Aturan bit:** `1` = fitur asal dipakai, `0` = fitur asal diabaikan.
 - **Perbaikan mask nol penuh:** Jika seluruh 56 bit kandidat bernilai `0`, wajib aktifkan 1 bit secara acak (`rng.integers(0, 56)`) sebelum evaluasi *fitness*.
@@ -88,7 +88,7 @@
   1. Untuk setiap `seed` di `[42, 123, 456]`, hitung rata-rata tiap metrik dari 3 *outer fold* → menghasilkan **3 nilai per metrik** (1 per seed).
   2. Hitung `mean` dan `std(ddof=1)` dari **3 nilai antar-seed tersebut** untuk pelaporan `F1 ± SD` dan metrik lainnya di Tabel 3.
   *(Jangan menghitung `std` langsung dari 9 baris gabungan tanpa rata-rata per seed terlebih dahulu.)*
-- **File output yang wajib disimpan setiap anggota:**
+- **File output yang wajib disimpan setiap anggota (di folder `results/main/`):**
   1. `results_<metode>_folds.csv` (berisi 9 baris per classifier: `classifier, seed, outer_fold, f1, precision, recall, roc_auc, n_features, seconds, best_fitness, selected_mask`).
   2. `results_<metode>_summary.json` (berisi ringkasan mean & SD antar-seed siap salin ke Tabel 3 + info spesifikasi CPU).
 

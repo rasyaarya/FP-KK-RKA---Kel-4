@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from math import exp
 from pathlib import Path
 
 import numpy as np
 
-from experiment_core import BudgetedFitnessEvaluator, repair_zero_mask, run_nested_cv_experiment
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))
+
+from experiment_core import BudgetedFitnessEvaluator, repair_zero_mask, run_nested_cv_experiment  # noqa: E402
+from paths import DATA_CSV, RESULTS_MAIN  # noqa: E402
 
 INITIAL_TEMPERATURE = 0.005
 COOLING_RATE = 0.97
@@ -41,10 +45,9 @@ def sa_optimize(
 
 
 def main() -> None:
-    project_dir = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="Run SA feature selection on Cell2Cell.")
-    parser.add_argument("--csv", type=Path, default=project_dir / "cell2cell.csv")
-    parser.add_argument("--out-dir", type=Path, default=project_dir)
+    parser.add_argument("--csv", type=Path, default=DATA_CSV)
+    parser.add_argument("--out-dir", type=Path, default=RESULTS_MAIN)
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 

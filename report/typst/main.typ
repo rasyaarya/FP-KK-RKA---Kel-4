@@ -18,6 +18,8 @@
 #let wx(c, pair) = S.stats.wilcoxon.at(c).at(pair)
 #let gen(c, m) = S.generalisation.at(c).at(m)
 #let rg(c, k) = S.ranges.at(c).at(k)
+#let bs(c, k) = S.baseline.at(c).at(k)
+#let vb(c, m, k) = S.baseline.at(c).vs.at(m).at(k)
 
 #let paper-title = "Perbandingan Seleksi Fitur Metaheuristik dan Hibrida GWO–SA untuk Prediksi Churn Pelanggan Telekomunikasi pada Dataset Cell2Cell"
 
@@ -143,7 +145,7 @@
 #[
   #set text(size: 9pt, weight: "bold")
   #set par(first-line-indent: 0pt, leading: 0.45em)
-  _Abstrak_—Prediksi pelanggan yang berhenti berlangganan (_churn_) menuntut subset fitur yang ringkas tanpa mengorbankan deteksi kelas minoritas. Makalah ini membandingkan lima metode seleksi fitur _wrapper_ berbasis metaheuristik, yaitu Grey Wolf Optimizer (GWO) biner, Simulated Annealing (SA), Binary Particle Swarm Optimization (BPSO), Genetic Algorithm (GA), dan hibrida GWO–SA, pada dataset Cell2Cell (51.047 pelanggan, 56 fitur, 28,82% _churn_) dengan _classifier_ K-Nearest Neighbors (KNN, $k = 5$) dan Random Forest (RF). Setiap metode diberi anggaran tepat 100 evaluasi _fitness_ per _fold_ dan dievaluasi dengan validasi silang bersarang terstratifikasi 3 × 3 pada tiga _seed_. GWO biner menghasilkan F1 kelas _churn_ tertinggi pada kedua _classifier_ (KNN #mt("KNN", "GWO", "f1")#";" RF #mt("RF", "GWO", "f1")) dengan subset paling ringkas (#mv("KNN", "GWO", "n_features") dan #mv("RF", "GWO", "n_features") dari 56 fitur). Uji Friedman menunjukkan perbedaan F1 antarmetode yang signifikan (KNN $p = #fr("KNN", "f1").p$; RF $p = #fr("RF", "f1").p$). Hibrida GWO–SA mencapai _fitness_ validasi terendah, tetapi F1 ujinya tidak berbeda dari GWO tunggal (Wilcoxon KNN $p = #wx("KNN", "GWO+SA vs GWO").p$; RF $p = #wx("RF", "GWO+SA vs GWO").p$), sehingga perbaikan pada _fold_ dalam tidak berpindah ke data uji. RF memberi ROC-AUC lebih tinggi daripada KNN (#rg("RF", "roc_auc").min–#rg("RF", "roc_auc").max berbanding #rg("KNN", "roc_auc").min–#rg("KNN", "roc_auc").max), tetapi F1-nya lebih rendah karena _recall_ kelas _churn_ yang kecil. Tuning peluang mutasi GA dan suhu awal SA pada hibrida tidak memperbaiki F1.
+  _Abstrak_—Prediksi pelanggan yang berhenti berlangganan (_churn_) menuntut subset fitur yang ringkas tanpa mengorbankan deteksi kelas minoritas. Makalah ini membandingkan lima metode seleksi fitur _wrapper_ berbasis metaheuristik, yaitu Grey Wolf Optimizer (GWO) biner, Simulated Annealing (SA), Binary Particle Swarm Optimization (BPSO), Genetic Algorithm (GA), dan hibrida GWO–SA, pada dataset Cell2Cell (51.047 pelanggan, 56 fitur, 28,82% _churn_) dengan _classifier_ K-Nearest Neighbors (KNN, $k = 5$) dan Random Forest (RF). Setiap metode diberi anggaran tepat 100 evaluasi _fitness_ per _fold_ dan dievaluasi dengan validasi silang bersarang terstratifikasi 3 × 3 pada tiga _seed_. GWO biner menghasilkan F1 kelas _churn_ tertinggi pada kedua _classifier_ (KNN #mt("KNN", "GWO", "f1")#";" RF #mt("RF", "GWO", "f1")) dengan subset paling ringkas (#mv("KNN", "GWO", "n_features") dan #mv("RF", "GWO", "n_features") dari 56 fitur). Uji Friedman pada 9 _fold_ mengindikasikan perbedaan F1 antarmetode (KNN $p = #fr("KNN", "f1").p$; RF $p = #fr("RF", "f1").p$). Hibrida GWO–SA mencapai _fitness_ validasi terendah, tetapi F1 ujinya tidak terbukti berbeda dari GWO tunggal (Wilcoxon KNN $p = #wx("KNN", "GWO+SA vs GWO").p$; RF $p = #wx("RF", "GWO+SA vs GWO").p$), sehingga perbaikan pada _fold_ dalam tidak berpindah ke data uji. RF memberi ROC-AUC lebih tinggi daripada KNN (#rg("RF", "roc_auc").min–#rg("RF", "roc_auc").max berbanding #rg("KNN", "roc_auc").min–#rg("KNN", "roc_auc").max), tetapi F1-nya lebih rendah karena _recall_ kelas _churn_ yang kecil. Tuning peluang mutasi GA dan suhu awal SA pada hibrida tidak memperbaiki F1. Dibanding seluruh 56 fitur, kelima metode menaikkan F1 pada kedua _classifier_ (GWO: KNN dari #bs("KNN", "f1").m, RF dari #bs("RF", "f1").m), tetapi ROC-AUC RF turun. Seluruh F1 masih di bawah F1 tebakan semua _churn_ (#S.trivial.all_churn), sehingga model belum layak dipakai langsung.
 
   #v(4pt)
   _Kata Kunci_—seleksi fitur, prediksi _churn_, Grey Wolf Optimizer, Simulated Annealing, metaheuristik hibrida, validasi silang bersarang.
@@ -158,9 +160,9 @@ Pendekatan _wrapper_ menilai setiap subset fitur langsung dari kinerja _classifi
 Kelas _churn_ pada Cell2Cell hanya mencakup 28,82% data. Model yang selalu menebak non-_churn_ sudah mencapai akurasi 71,18% dengan _recall_ _churn_ 0%. Oleh karena itu, makalah ini memakai F1 kelas _churn_ sebagai ukuran utama. Penelitian ini menjawab tiga pertanyaan: (RQ1) bagaimana perbandingan F1, jumlah fitur, dan ROC-AUC kelima metode pada anggaran evaluasi yang sama; (RQ2) apakah pola tersebut berbeda antara KNN dan RF; dan (RQ3) apakah hibrida GWO–SA memperbaiki GWO dan SA tunggal.
 
 Kontribusi makalah ini adalah sebagai berikut.
-- Perbandingan lima metode seleksi fitur dengan protokol yang identik: pembagian _fold_ yang sama, prapemrosesan bebas kebocoran, dan anggaran tepat 100 evaluasi _fitness_ per _fold_ luar.
+- Perbandingan lima metode seleksi fitur, beserta pembanding tanpa seleksi (56 fitur), dengan protokol yang identik: pembagian _fold_ yang sama, prapemrosesan bebas kebocoran, dan anggaran tepat 100 evaluasi _fitness_ per _fold_ luar.
 - Analisis statistik berbasis peringkat (Friedman, Nemenyi, Wilcoxon) atas 9 _fold_ uji per _classifier_.
-- Analisis selisih antara _fitness_ validasi dalam dan F1 uji yang menjelaskan mengapa hibrida GWO–SA tidak mengungguli GWO.
+- Analisis selisih antara _fitness_ validasi dalam dan F1 uji yang membantu menjelaskan mengapa hibrida GWO–SA tidak mengungguli GWO.
 - Analisis sensitivitas hyperparameter GA, GWO–SA, dan ukuran populasi GWO.
 
 Bagian II membahas studi acuan. Bagian III menjelaskan dataset, Bagian IV metodologi, Bagian V hasil dan pembahasan, dan Bagian VI kesimpulan.
@@ -189,7 +191,7 @@ Pada RF, GRAS memangkas sekitar 20 fitur dibanding GSA dengan F1 yang sedikit le
 
 == Profil Dataset
 
-Berkas `cell2cell.csv` memuat 51.047 baris dan 57 kolom, yaitu target `Churn` dan 56 prediktor. Seluruh sel terisi dan bertipe numerik. Distribusi kelas ditunjukkan pada @tab_kelas dengan rasio non-_churn_ terhadap _churn_ sekitar 2,47 : 1. Sebanyak 51 kolom (termasuk `Churn`) sudah berada pada rentang $[0, 1]$. Enam kolom lainnya adalah kode kategori nominal: `ServiceArea` (747 kode), `HandsetPrice` (16), `CreditRating` (7), `Occupation` (8), `PrizmCode` (4), dan `MaritalStatus` (3). Studi acuan mencatat 58 fitur untuk Dataset 3 karena masih memuat kolom identitas mentah @hendro2026gras.
+Berkas `cell2cell.csv` memuat 51.047 baris dan 57 kolom, yaitu target `Churn` dan 56 prediktor. Seluruh sel terisi dan bertipe numerik. Distribusi kelas ditunjukkan pada @tab_kelas dengan rasio non-_churn_ terhadap _churn_ sekitar 2,47 : 1. Sebanyak 51 kolom (termasuk `Churn`) sudah berada pada rentang $[0, 1]$. Enam kolom lainnya adalah kode kategori nominal: `ServiceArea` (747 kode), `HandsetPrice` (16), `CreditRating` (7), `Occupation` (8), `PrizmCode` (4), dan `MaritalStatus` (3). Studi acuan mencatat 58 fitur untuk Dataset 3 @hendro2026gras, sedangkan berkas yang dipakai di sini memuat 56 prediktor; penyebab selisih tersebut tidak dijelaskan.
 
 #figure(
   ieee-table(
@@ -219,7 +221,7 @@ dengan $overline(F)_1$ adalah rerata F1 kelas _churn_ pada tiga _fold_ dalam dan
 
 == Metode Seleksi Fitur
 
-@tab_param merangkum pengaturan kelima metode. Seluruh nilai ditetapkan sebelum eksperimen utama dan sama untuk KNN maupun RF.
+@tab_param merangkum pengaturan kelima metode. Seluruh nilai sama untuk KNN maupun RF.
 
 _GWO biner._ Posisi serigala bersifat kontinu pada $[0, 1]^56$ dan dikonversi ke _mask_ dengan ambang 0,5. Setiap serigala ditarik oleh tiga pemimpin ($alpha$, $beta$, $delta$) @mirjalili2014gwo:
 $ bold(X)'_L &= bold(X)_L - bold(A) dot.o abs(bold(C) dot.o bold(X)_L - bold(X)_i), quad L in {alpha, beta, delta}, \
@@ -278,17 +280,17 @@ _Hibrida GWO–SA._ GWO menjelajah selama 75 evaluasi, lalu _mask_ pemimpin $alp
 
 KNN memakai $k = 5$ tetangga, jarak Euclidean, dan bobot seragam. RF memakai 100 pohon dengan `random_state` sama dengan _seed_. Keduanya berasal dari scikit-learn @pedregosa2011sklearn. Pencarian subset dijalankan terpisah untuk setiap _classifier_.
 
-Evaluasi memakai validasi silang bersarang terstratifikasi @cawley2010overfitting. Data dibagi menjadi tiga _fold_ luar (`StratifiedKFold`, `random_state` = _seed_). Pada setiap _fold_ luar, data latih dibagi lagi menjadi tiga _fold_ dalam (`random_state` = 10 × _seed_ + _fold_) untuk menghitung @eq_fitness. Setelah 100 evaluasi, _mask_ dengan _fitness_ terendah dipakai melatih ulang _classifier_ pada seluruh data latih _fold_ luar, lalu diuji pada _fold_ uji. Siklus diulang untuk tiga _fold_ luar dan tiga _seed_ (42, 123, 456), sehingga diperoleh 9 hasil uji per metode dan _classifier_. Karena pembagian _fold_ ditentukan oleh _seed_ yang sama, kelima metode diuji pada himpunan uji yang identik.
+Evaluasi memakai validasi silang bersarang terstratifikasi @cawley2010overfitting. Data dibagi menjadi tiga _fold_ luar (`StratifiedKFold`, `random_state` = _seed_). Pada setiap _fold_ luar, data latih dibagi lagi menjadi tiga _fold_ dalam (`random_state` = 10 × _seed_ + _fold_) untuk menghitung @eq_fitness. Setelah 100 evaluasi, _mask_ dengan _fitness_ terendah dipakai melatih ulang _classifier_ pada seluruh data latih _fold_ luar, lalu diuji pada _fold_ uji. Siklus diulang untuk tiga _fold_ luar dan tiga _seed_ (42, 123, 456), sehingga diperoleh 9 hasil uji per metode dan _classifier_. Karena pembagian _fold_ ditentukan oleh _seed_ yang sama, kelima metode diuji pada himpunan uji yang identik. Sebagai pembanding tanpa seleksi, KNN dan RF juga dilatih dengan seluruh 56 fitur pada _fold_ yang sama (satu evaluasi, tanpa pencarian).
 
 Metrik yang dilaporkan adalah F1, _precision_, dan _recall_ kelas _churn_, ROC-AUC, jumlah fitur asal terpilih, serta waktu dari awal pencarian hingga pelatihan ulang selesai. Setiap metrik dirata-ratakan per _seed_ (3 _fold_), lalu dilaporkan sebagai rerata ± simpangan baku ($"ddof" = 1$) antar tiga _seed_.
 
 == Analisis Statistik
 
-Perbedaan antarmetode diuji dengan uji Friedman @friedman1937ranks pada 9 _fold_ uji berpasangan per _classifier_, diikuti uji Nemenyi dengan _critical difference_ (CD) #S.stats.nemenyi_cd untuk $k = 5$ metode dan $N = 9$ ($alpha = "0,05"$) @demsar2006statistical. Pasangan metode yang relevan diuji dengan uji peringkat bertanda Wilcoxon @wilcoxon1945individual. Sembilan _fold_ dalam satu _seed_ berbagi sebagian data latih sehingga tidak sepenuhnya independen; nilai $p$ Wilcoxon tidak dikoreksi untuk perbandingan berganda dan dibaca sebagai indikasi.
+Perbedaan antarmetode diuji dengan uji Friedman @friedman1937ranks pada 9 _fold_ uji berpasangan per _classifier_, diikuti uji Nemenyi dengan _critical difference_ (CD) #S.stats.nemenyi_cd untuk $k = 5$ metode dan $N = 9$ ($alpha = "0,05"$) @demsar2006statistical. Pasangan metode yang relevan, serta tiap metode terhadap pembanding 56 fitur, diuji dengan uji peringkat bertanda Wilcoxon @wilcoxon1945individual. Sembilan _fold_ dalam satu _seed_ berbagi sebagian data latih sehingga tidak sepenuhnya independen; nilai $p$ Wilcoxon tidak dikoreksi untuk perbandingan berganda dan dibaca sebagai indikasi.
 
 == Lingkungan Komputasi
 
-Kelima metode dijalankan pada perangkat yang berbeda (@tab_env). Protokol, _seed_, dan pembagian data identik, sehingga metrik kualitas dapat dibandingkan langsung. Sebaliknya, waktu komputasi hanya bermakna di dalam satu metode dan tidak digunakan untuk membandingkan metode.
+Kelima metode dijalankan pada perangkat yang berbeda (@tab_env); pembanding 56 fitur dijalankan pada perangkat yang sama dengan GA. Protokol, _seed_, dan pembagian data identik, sehingga metrik kualitas dapat dibandingkan langsung. Sebaliknya, waktu komputasi hanya bermakna di dalam satu metode dan tidak digunakan untuk membandingkan metode.
 
 #figure(
   ieee-table(
@@ -312,14 +314,18 @@ Kelima metode dijalankan pada perangkat yang berbeda (@tab_env). Protokol, _seed
 
 @tab_hasil menyajikan hasil utama dan @fig_f1 menunjukkan sebaran F1 per _seed_. GWO biner memperoleh F1 tertinggi pada KNN (#mt("KNN", "GWO", "f1")) sekaligus _precision_, _recall_, dan ROC-AUC tertinggi, dengan jumlah fitur paling sedikit (#mv("KNN", "GWO", "n_features")). Urutan F1 KNN berikutnya adalah GWO–SA (#mv("KNN", "GWO+SA", "f1")), BPSO (#mv("KNN", "BPSO", "f1")), SA (#mv("KNN", "SA", "f1")), dan GA (#mv("KNN", "GA", "f1")). Pada RF, GWO (#mv("RF", "GWO", "f1")) dan GWO–SA (#mv("RF", "GWO+SA", "f1")) hampir sama, diikuti SA (#mv("RF", "SA", "f1")), GA (#mv("RF", "GA", "f1")), dan BPSO (#mv("RF", "BPSO", "f1")). GWO kembali memilih fitur paling sedikit (#mv("RF", "GWO", "n_features") dari 56, reduksi sekitar 70%).
 
-BPSO pada RF menunjukkan pola berbeda: F1 dan _recall_-nya terendah (#mv("RF", "BPSO", "recall")), tetapi _precision_ (#mv("RF", "BPSO", "precision")) dan ROC-AUC (#mv("RF", "BPSO", "roc_auc")) tertinggi dengan simpangan baku antar-_seed_ yang sangat kecil. BPSO memilih subset terbesar (#mv("RF", "BPSO", "n_features") fitur) yang menghasilkan peringkat probabilitas baik tetapi prediksi kelas _churn_ yang konservatif. Karena @eq_fitness hanya menilai F1, subset yang unggul pada ROC-AUC belum tentu dipilih.
+BPSO pada RF menunjukkan pola berbeda: F1 dan _recall_-nya terendah (#mv("RF", "BPSO", "recall")), tetapi _precision_ (#mv("RF", "BPSO", "precision")) dan ROC-AUC (#mv("RF", "BPSO", "roc_auc")) tertinggi di antara kelima metode, dengan simpangan baku antar-_seed_ yang sangat kecil. BPSO memilih subset terbesar (#mv("RF", "BPSO", "n_features") fitur). Pola ini sejalan dengan pembanding 56 fitur, yang ROC-AUC-nya lebih tinggi lagi (#bs("RF", "roc_auc").m) dan _recall_-nya lebih rendah lagi (#bs("RF", "recall").m). Karena @eq_fitness hanya menilai F1, subset yang unggul pada ROC-AUC belum tentu dipilih.
 
 #figure(
   placement: top,
   scope: "parent",
   {
-    let best = (c, k, m) => k in S.best.at(c) and S.best.at(c).at(k) == m
+    let num = s => float(s.replace(",", "."))
+    // Pembanding 56 fitur ikut dinilai: bila lebih tinggi dari semua metode, dialah yang ditebalkan.
+    let base-wins = (c, k) => k != "n_features" and METHODS.all(m => S.baseline.at(c).at(k).mean > S.main.at(c).at(m).at(k).mean)
+    let best = (c, k, m) => k in S.best.at(c) and S.best.at(c).at(k) == m and not base-wins(c, k)
     let cell = (c, m, k) => { let t = mt(c, m, k); if best(c, k, m) { strong(t) } else { t } }
+    let base = (c, k) => { let t = S.baseline.at(c).at(k).txt; if k in S.best.at(c) and base-wins(c, k) { strong(t) } else { t } }
     let rows = ()
     for c in CLFS {
       rows += group-row(8, if c == "KNN" [KNN ($k = 5$)] else [Random Forest (100 pohon)])
@@ -327,6 +333,9 @@ BPSO pada RF menunjukkan pola berbeda: F1 dan _recall_-nya terendah (#mv("RF", "
         rows += (m.replace("+", "–"), cell(c, m, "f1"), cell(c, m, "precision"), cell(c, m, "recall"),
                  cell(c, m, "roc_auc"), cell(c, m, "n_features"), mt(c, m, "best_fitness"), mt(c, m, "seconds"))
       }
+      rows.push(table.hline(stroke: 0.3pt))
+      rows += ([56 fitur], base(c, "f1"), base(c, "precision"), base(c, "recall"), base(c, "roc_auc"), [56],
+               bs(c, "best_fitness").txt, bs(c, "seconds").txt)
     }
     ieee-table(
       columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
@@ -335,7 +344,7 @@ BPSO pada RF menunjukkan pola berbeda: F1 dan _recall_-nya terendah (#mv("RF", "
       ..rows,
     )
   },
-  caption: [Hasil pada _fold_ uji luar (rerata ± SD antar tiga _seed_). Huruf tebal menandai nilai terbaik per _classifier_ untuk F1, _precision_, _recall_, ROC-AUC, dan jumlah fitur. _Fitness_ dalam adalah _fitness_ terbaik pada @eq_fitness (lebih kecil lebih baik). #super[†]Diukur pada perangkat berbeda per metode (@tab_env); tidak untuk dibandingkan antarmetode.],
+  caption: [Hasil pada _fold_ uji luar (rerata ± SD antar tiga _seed_). Baris "56 fitur" adalah pembanding tanpa seleksi. Huruf tebal menandai nilai terbaik per _classifier_ (termasuk pembanding) untuk F1, _precision_, _recall_, ROC-AUC, dan jumlah fitur. _Fitness_ dalam adalah _fitness_ terbaik pada @eq_fitness (lebih kecil lebih baik). #super[†]Diukur pada perangkat berbeda per metode (@tab_env); tidak untuk dibandingkan antarmetode.],
 ) <tab_hasil>
 
 #figure(
@@ -343,11 +352,30 @@ BPSO pada RF menunjukkan pola berbeda: F1 dan _recall_-nya terendah (#mv("RF", "
   caption: [F1 kelas _churn_ per metode. Penanda berisi adalah rerata tiga _seed_, garis abu-abu ±1 SD, dan lingkaran kosong rerata masing-masing _seed_. Metode diurutkan menurut F1 per _classifier_.],
 ) <fig_f1>
 
-Terkait RQ2, KNN unggul pada F1 di semua metode (#rg("KNN", "f1").min–#rg("KNN", "f1").max berbanding #rg("RF", "f1").min–#rg("RF", "f1").max untuk RF), sedangkan RF unggul pada ROC-AUC (#rg("RF", "roc_auc").min–#rg("RF", "roc_auc").max berbanding #rg("KNN", "roc_auc").min–#rg("KNN", "roc_auc").max) dan _precision_ (#rg("RF", "precision").min–#rg("RF", "precision").max berbanding #rg("KNN", "precision").min–#rg("KNN", "precision").max). _Recall_ RF hanya #rg("RF", "recall").min–#rg("RF", "recall").max. Pola ini konsisten dengan RF yang memisahkan kelas lebih baik secara peringkat, tetapi jarang melampaui ambang keputusan bawaan 0,5 untuk kelas minoritas, sehingga F1 tertekan. Arah yang sama tampak pada studi acuan (@tab_acuan). Secara indikatif, F1 seluruh konfigurasi KNN di sini melampaui GRAS + KNN (0,2382) dan F1 RF melampaui GRAS + RF (0,1354), meskipun protokol kedua studi berbeda sehingga perbandingan ini tidak setara.
+Terkait RQ2, KNN unggul pada F1 di semua metode (#rg("KNN", "f1").min–#rg("KNN", "f1").max berbanding #rg("RF", "f1").min–#rg("RF", "f1").max untuk RF), sedangkan RF unggul pada ROC-AUC (#rg("RF", "roc_auc").min–#rg("RF", "roc_auc").max berbanding #rg("KNN", "roc_auc").min–#rg("KNN", "roc_auc").max) dan _precision_ (#rg("RF", "precision").min–#rg("RF", "precision").max berbanding #rg("KNN", "precision").min–#rg("KNN", "precision").max). _Recall_ RF hanya #rg("RF", "recall").min–#rg("RF", "recall").max. Pola ini konsisten dengan RF yang memisahkan kelas lebih baik secara peringkat, tetapi jarang melampaui ambang keputusan bawaan 0,5 untuk kelas minoritas, sehingga F1 tertekan. Arah yang sama tampak pada studi acuan (@tab_acuan). Secara angka, F1 seluruh konfigurasi KNN di sini lebih tinggi daripada GRAS + KNN (0,2382) dan F1 RF lebih tinggi daripada GRAS + RF (0,1354). Namun, studi acuan memakai galat klasifikasi pada fungsi _fitness_, anggaran pencarian yang jauh lebih besar (GSA 30 partikel dan 75 iterasi, diikuti 50 iterasi SA), 58 fitur, dan sepuluh pengulangan @hendro2026gras, sehingga tidak dapat disimpulkan bahwa metode di sini lebih baik.
 
-== Uji Signifikansi
+== Pembanding Tanpa Seleksi Fitur
 
-@tab_rank memuat peringkat rerata Friedman. Perbedaan F1 signifikan pada KNN ($chi^2 = #fr("KNN", "f1").chi2$, $p = #fr("KNN", "f1").p$) dan RF ($chi^2 = #fr("RF", "f1").chi2$, $p = #fr("RF", "f1").p$). Dengan CD = #S.stats.nemenyi_cd, satu-satunya pasangan yang berbeda nyata pada KNN adalah GWO (#fr("KNN", "f1").ranks.GWO) dan GA (#fr("KNN", "f1").ranks.GA). Pada RF, GWO dan GWO–SA (#fr("RF", "f1").ranks.GWO) berbeda nyata dari BPSO (#fr("RF", "f1").ranks.BPSO). Jumlah fitur berbeda signifikan pada RF ($p = #fr("RF", "n_features").p$), tetapi tidak pada KNN ($p = #fr("KNN", "n_features").p$). ROC-AUC tidak berbeda signifikan pada kedua _classifier_ (KNN $p = #fr("KNN", "roc_auc").p$; RF $p = #fr("RF", "roc_auc").p$).
+@tab_base membandingkan tiap metode dengan model 56 fitur pada _fold_ yang sama. Pada F1, kelima metode mengungguli pembanding di kedua _classifier_ (minimal 8 dari 9 _fold_). Selisihnya kecil pada KNN dan besar pada RF, karena RF dengan 56 fitur hanya memiliki _recall_ #bs("RF", "recall").m (F1 #bs("RF", "f1").m). Pada KNN, ROC-AUC juga naik. Sebaliknya, pada RF ROC-AUC seluruh metode lebih rendah daripada pembanding (#bs("RF", "roc_auc").m). Seleksi pada RF dengan demikian menaikkan F1 pada ambang 0,5, tetapi menurunkan kemampuan memeringkat pelanggan berdasarkan probabilitas _churn_.
+
+#figure(
+  ieee-table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center),
+    header: ([Metode], [KNN $Delta"F1"$], [KNN $Delta"AUC"$], [RF $Delta"F1"$], [RF $Delta"AUC"$]),
+    ..for m in METHODS {
+      let c = (cl, k) => { let v = vb(cl, m, k); [#v.delta (#v.wins/9)] }
+      (m.replace("+", "–"), c("KNN", "f1"), c("KNN", "roc_auc"), c("RF", "f1"), c("RF", "roc_auc"))
+    },
+  ),
+  caption: [Selisih terhadap pembanding 56 fitur (metode − pembanding), rerata 9 _fold_. Angka dalam kurung adalah jumlah _fold_ dengan nilai metode lebih tinggi.],
+) <tab_base>
+
+Seluruh F1 pada @tab_hasil perlu dibaca bersama acuan tanpa model. Menebak semua pelanggan sebagai _churn_ menghasilkan F1 #S.trivial.all_churn, dan menebak acak sesuai proporsi kelas menghasilkan F1 sekitar #S.trivial.random; keduanya lebih tinggi daripada F1 semua konfigurasi. Tebakan semua _churn_ tidak berguna secara operasional karena menargetkan seluruh pelanggan, tetapi perbandingan ini menunjukkan bahwa _recall_ model pada ambang 0,5 masih sangat rendah dan sinyal pada data ini lemah (ROC-AUC KNN #rg("KNN", "roc_auc").min–#rg("KNN", "roc_auc").max, RF #rg("RF", "roc_auc").min–#rg("RF", "roc_auc").max).
+
+== Uji Statistik
+
+@tab_rank memuat peringkat rerata Friedman. Uji Friedman menghasilkan $p < "0,05"$ untuk F1 pada KNN ($chi^2 = #fr("KNN", "f1").chi2$, $p = #fr("KNN", "f1").p$) dan RF ($chi^2 = #fr("RF", "f1").chi2$, $p = #fr("RF", "f1").p$). Karena _fold_ tidak sepenuhnya independen dan hanya ada tiga _seed_, hasil ini dibaca sebagai indikasi. Dengan CD = #S.stats.nemenyi_cd, satu-satunya pasangan yang selisih peringkatnya melampaui CD pada KNN adalah GWO (#fr("KNN", "f1").ranks.GWO) dan GA (#fr("KNN", "f1").ranks.GA). Pada RF, GWO dan GWO–SA (#fr("RF", "f1").ranks.GWO) melampaui CD terhadap BPSO (#fr("RF", "f1").ranks.BPSO). Jumlah fitur menunjukkan perbedaan pada RF ($p = #fr("RF", "n_features").p$), tetapi tidak pada KNN ($p = #fr("KNN", "n_features").p$). ROC-AUC antar lima metode tidak menunjukkan perbedaan pada kedua _classifier_ (KNN $p = #fr("KNN", "roc_auc").p$; RF $p = #fr("RF", "roc_auc").p$).
 
 #figure(
   ieee-table(
@@ -365,7 +393,7 @@ Terkait RQ2, KNN unggul pada F1 di semua metode (#rg("KNN", "f1").min–#rg("KNN
   caption: [Peringkat rerata Friedman pada 9 _fold_ uji (1 = terbaik: F1 tertinggi atau fitur paling sedikit)],
 ) <tab_rank>
 
-@tab_wilcoxon merinci perbandingan berpasangan. GWO mengungguli GA dan BPSO pada KNN di 8 dari 9 _fold_ ($p <= "0,012"$), serta mengungguli BPSO pada RF ($p = #wx("RF", "GWO vs BPSO").p$). GWO–SA mengungguli BPSO pada RF di seluruh 9 _fold_ ($p = #wx("RF", "GWO+SA vs BPSO").p$). Perbedaan GWO dengan SA tidak signifikan pada kedua _classifier_.
+@tab_wilcoxon merinci perbandingan berpasangan. GWO mengungguli GA dan BPSO pada KNN di 8 dari 9 _fold_ ($p <= "0,012"$), serta mengungguli BPSO pada RF ($p = #wx("RF", "GWO vs BPSO").p$). GWO–SA mengungguli BPSO pada RF di seluruh 9 _fold_ ($p = #wx("RF", "GWO+SA vs BPSO").p$). Perbedaan GWO dengan SA tidak mencapai $p < "0,05"$ pada kedua _classifier_.
 
 #figure(
   ieee-table(
@@ -383,14 +411,14 @@ Terkait RQ2, KNN unggul pada F1 di semua metode (#rg("KNN", "f1").min–#rg("KNN
 
 == Efek Hibrida GWO–SA
 
-Terkait RQ3, fase SA berhasil menurunkan _fitness_ terbaik setelah fase GWO pada #S.hybrid_phase.KNN.improved dari 9 _fold_ KNN (rerata penurunan #S.hybrid_phase.KNN.mean_gain) dan #S.hybrid_phase.RF.improved dari 9 _fold_ RF (rerata #S.hybrid_phase.RF.mean_gain), seperti terlihat pada @fig_conv. Akibatnya, GWO–SA mencapai _fitness_ dalam terendah di antara semua metode (KNN #mv("KNN", "GWO+SA", "best_fitness")#";" RF #mv("RF", "GWO+SA", "best_fitness")#";" @tab_hasil). Dibanding SA tunggal, hibrida memberi F1 lebih tinggi (KNN +#wx("KNN", "GWO+SA vs SA").delta#";" RF +#wx("RF", "GWO+SA vs SA").delta) dengan fitur lebih sedikit, walaupun belum signifikan.
+Terkait RQ3, fase SA berhasil menurunkan _fitness_ terbaik setelah fase GWO pada #S.hybrid_phase.KNN.improved dari 9 _fold_ KNN (rerata penurunan #S.hybrid_phase.KNN.mean_gain) dan #S.hybrid_phase.RF.improved dari 9 _fold_ RF (rerata #S.hybrid_phase.RF.mean_gain), seperti terlihat pada @fig_conv. Akibatnya, GWO–SA mencapai _fitness_ dalam terendah di antara semua metode (KNN #mv("KNN", "GWO+SA", "best_fitness")#";" RF #mv("RF", "GWO+SA", "best_fitness")#";" @tab_hasil). Dibanding SA tunggal, hibrida memberi F1 lebih tinggi (KNN +#wx("KNN", "GWO+SA vs SA").delta#";" RF +#wx("RF", "GWO+SA vs SA").delta) dengan fitur lebih sedikit, walaupun selisih F1-nya tidak mencapai $p < "0,05"$.
 
 #figure(
   image("assets/fig_gwo_sa_convergence.svg", width: 100%),
   caption: [Konvergensi GWO–SA: selisih _fitness_ terbaik terhadap nilai akhirnya per evaluasi. Garis tipis adalah 9 _fold_, garis tebal reratanya, dan garis putus-putus menandai peralihan ke fase SA setelah evaluasi ke-75.],
 ) <fig_conv>
 
-Keunggulan pada _fold_ dalam tersebut tidak berpindah ke data uji. F1 uji GWO–SA justru sedikit di bawah GWO (KNN #wx("KNN", "GWO+SA vs GWO").delta, menang #wx("KNN", "GWO+SA vs GWO").wins/9, $p = #wx("KNN", "GWO+SA vs GWO").p$; RF #wx("RF", "GWO+SA vs GWO").delta, $p = #wx("RF", "GWO+SA vs GWO").p$). @tab_gap menunjukkan bahwa pada KNN, selisih antara F1 validasi dalam (diturunkan dari @eq_fitness) dan F1 uji untuk GWO–SA (#gen("KNN", "GWO+SA").gap) sekitar 1,7 kali GWO (#gen("KNN", "GWO").gap). Penyempurnaan lokal dengan membalik satu bit mengeksploitasi variasi kecil pada estimasi F1 tiga _fold_ dalam. Gejala ini merupakan bentuk _overfitting_ terhadap kriteria seleksi @cawley2010overfitting. Pada RF selisihnya mendekati nol untuk semua metode, sehingga F1 dalam menjadi penduga yang lebih jujur. Akan tetapi, F1 RF sendiri sangat bervariasi antar-_seed_ (SD hingga #S.main.RF.GA.f1.txt.split(" ± ").at(1)).
+Keunggulan pada _fold_ dalam tersebut tidak berpindah ke data uji. F1 uji GWO–SA justru sedikit di bawah GWO (KNN #wx("KNN", "GWO+SA vs GWO").delta, menang #wx("KNN", "GWO+SA vs GWO").wins/9, $p = #wx("KNN", "GWO+SA vs GWO").p$; RF #wx("RF", "GWO+SA vs GWO").delta, $p = #wx("RF", "GWO+SA vs GWO").p$). @tab_gap menunjukkan bahwa pada KNN, selisih antara F1 validasi dalam (diturunkan dari @eq_fitness) dan F1 uji untuk GWO–SA (#gen("KNN", "GWO+SA").gap) sekitar 1,7 kali GWO (#gen("KNN", "GWO").gap). Diduga penyempurnaan lokal dengan membalik satu bit ikut mengeksploitasi variasi kecil pada estimasi F1 tiga _fold_ dalam. Gejala ini konsisten dengan _overfitting_ terhadap kriteria seleksi @cawley2010overfitting. Pada RF selisihnya mendekati nol untuk semua metode, sehingga F1 dalam menjadi penduga yang lebih jujur. Akan tetapi, F1 RF sendiri sangat bervariasi antar-_seed_ (SD hingga #S.main.RF.GA.f1.txt.split(" ± ").at(1)).
 
 #figure(
   ieee-table(
@@ -411,7 +439,7 @@ Keunggulan pada _fold_ dalam tersebut tidak berpindah ke data uji. F1 uji GWO–
 
 == Fitur Terpilih
 
-@fig_features menampilkan fitur yang paling sering dipilih dari 45 _mask_ per _classifier_ (5 metode × 9 _fold_). Fitur durasi pemakaian perangkat dan lama berlangganan (`CurrentEquipmentDays`, `MonthsInService`) serta riwayat interaksi retensi (`MadeCallToRetentionTeam`, `RetentionCalls`) konsisten terpilih pada kedua _classifier_. `PercChangeMinutes` dan `MonthlyMinutes` lebih dominan pada RF. Sebaliknya, `ServiceArea` yang menghasilkan 747 kolom indikator tidak pernah dipilih untuk RF dan hanya 8 kali untuk KNN. Penalti ukuran pada @eq_fitness dihitung per fitur asal, sehingga penolakan ini berasal dari kontribusinya yang kecil terhadap F1, bukan dari jumlah kolomnya. Meskipun fitur inti stabil, keseluruhan subset bervariasi antar-_fold_: rerata indeks Jaccard antar-_mask_ hanya #S.stability.RF.GWO–#S.stability.RF.BPSO pada RF dan #S.stability.KNN.GWO–#S.stability.KNN.GA pada KNN. Hal ini menunjukkan banyaknya subset berbeda dengan kualitas yang setara.
+@fig_features menampilkan fitur yang paling sering dipilih dari 45 _mask_ per _classifier_ (5 metode × 9 _fold_). Fitur durasi pemakaian perangkat dan lama berlangganan (`CurrentEquipmentDays`, `MonthsInService`) serta riwayat interaksi retensi (`MadeCallToRetentionTeam`, `RetentionCalls`) konsisten terpilih pada kedua _classifier_. `PercChangeMinutes` dan `MonthlyMinutes` lebih dominan pada RF. Sebaliknya, `ServiceArea` (747 kode kategori) tidak pernah dipilih untuk RF dan hanya 8 kali untuk KNN. Penyebabnya tidak diuji terpisah dalam penelitian ini. Meskipun fitur inti stabil, keseluruhan subset bervariasi antar-_fold_: rerata indeks Jaccard antar-_mask_ hanya #S.stability.RF.GWO–#S.stability.RF.BPSO pada RF dan #S.stability.KNN.GWO–#S.stability.KNN.GA pada KNN. Hal ini menunjukkan banyaknya subset berbeda dengan kualitas yang setara.
 
 #figure(
   image("assets/fig_feature_frequency.svg", width: 100%),
@@ -439,7 +467,7 @@ Untuk GWO–SA, suhu awal C0 = 0,005, C1 = 0,0025, dan C2 = 0,010 diuji. C0 pali
   caption: [Tuning hyperparameter dengan seleksi di dalam _fold_ luar (rerata ± SD antar-_seed_)],
 ) <tab_tuning>
 
-Ukuran populasi GWO juga dikaji dengan anggaran tetap 100 evaluasi: 10 × 10 (eksperimen utama), 20 × 5, dan 5 × 20 (@tab_pop). Konfigurasi 5 × 20 (lebih banyak iterasi, lebih sedikit serigala) mencapai _fitness_ dalam terendah dan F1 uji tertinggi pada kedua _classifier_. Pada RF, F1 naik menjadi #S.tuning.gwo_pop.at("RF|5x20").f1 dengan hanya #S.tuning.gwo_pop.at("RF|5x20").feat fitur, tetapi ROC-AUC turun ke #S.tuning.gwo_pop.at("RF|5x20").auc. Kenaikan F1 ini diiringi pergeseran ke arah _recall_ yang lebih tinggi, bukan peningkatan pemisahan kelas secara keseluruhan. @tab_hasil tetap memakai 10 × 10 yang ditetapkan sebelum eksperimen agar perbandingan dengan metode lain adil.
+Ukuran populasi GWO juga dikaji dengan anggaran tetap 100 evaluasi: 10 × 10 (eksperimen utama), 20 × 5, dan 5 × 20 (@tab_pop). Konfigurasi 5 × 20 (lebih banyak iterasi, lebih sedikit serigala) mencapai _fitness_ dalam terendah dan F1 uji tertinggi pada kedua _classifier_. Pada RF, F1 naik menjadi #S.tuning.gwo_pop.at("RF|5x20").f1 dengan hanya #S.tuning.gwo_pop.at("RF|5x20").feat fitur, tetapi ROC-AUC turun ke #S.tuning.gwo_pop.at("RF|5x20").auc. Kenaikan F1 ini diiringi pergeseran ke arah _recall_ yang lebih tinggi, bukan peningkatan pemisahan kelas secara keseluruhan. @tab_hasil tetap memakai 10 × 10. Ketiga konfigurasi dibandingkan langsung pada _fold_ uji tanpa seleksi di dalam _fold_ luar, sehingga keunggulan 5 × 20 bersifat eksploratif dan perlu diuji ulang.
 
 #figure(
   ieee-table(
@@ -458,9 +486,9 @@ Ukuran populasi GWO juga dikaji dengan anggaran tetap 100 evaluasi: 10 × 10 (ek
 
 = Kesimpulan
 
-Makalah ini membandingkan lima metode seleksi fitur _wrapper_ pada prediksi _churn_ Cell2Cell dengan protokol yang identik. (RQ1) GWO biner memberikan F1 kelas _churn_ tertinggi pada KNN (#mv("KNN", "GWO", "f1")) dan RF (#mv("RF", "GWO", "f1")) dengan subset paling ringkas (#mv("KNN", "GWO", "n_features") dan #mv("RF", "GWO", "n_features") fitur). Keunggulannya signifikan terhadap GA pada KNN dan terhadap BPSO pada RF, tetapi tidak terhadap SA. (RQ2) KNN unggul pada F1, sedangkan RF unggul pada ROC-AUC dan _precision_ dengan _recall_ yang rendah, sehingga pemilihan _classifier_ bergantung pada metrik yang diprioritaskan. (RQ3) Hibrida GWO–SA mencapai _fitness_ dalam terendah dan mengungguli SA tunggal, tetapi tidak mengungguli GWO pada data uji. Penyempurnaan lokal cenderung _overfit_ terhadap estimasi F1 _fold_ dalam.
+Makalah ini membandingkan lima metode seleksi fitur _wrapper_ pada prediksi _churn_ Cell2Cell dengan protokol yang identik. (RQ1) GWO biner memberikan F1 kelas _churn_ tertinggi pada KNN (#mv("KNN", "GWO", "f1")) dan RF (#mv("RF", "GWO", "f1")) dengan subset paling ringkas (#mv("KNN", "GWO", "n_features") dan #mv("RF", "GWO", "n_features") fitur). Uji statistik mengindikasikan keunggulan atas GA pada KNN dan atas BPSO pada RF, tetapi tidak atas SA. Terhadap 56 fitur, seluruh metode menaikkan F1, tetapi ROC-AUC RF turun. (RQ2) KNN unggul pada F1, sedangkan RF unggul pada ROC-AUC dan _precision_ dengan _recall_ yang rendah, sehingga pemilihan _classifier_ bergantung pada metrik yang diprioritaskan. (RQ3) Hibrida GWO–SA mencapai _fitness_ dalam terendah dan mengungguli SA tunggal, tetapi tidak mengungguli GWO pada data uji. Penyempurnaan lokal diduga _overfit_ terhadap estimasi F1 _fold_ dalam.
 
-Penelitian ini memiliki beberapa keterbatasan. Pertama, waktu komputasi diukur pada perangkat yang berbeda sehingga efisiensi antarmetode belum dapat dibandingkan. Kedua, hanya tiga _seed_ yang dipakai, dan sebagian selisih antarmetode pada KNN (0,001–0,010 F1) berada pada orde yang sama dengan variasi akibat RNG _optimizer_ (sekitar 0,005; Subbagian V-E). Ketiga, ambang keputusan tetap 0,5 merugikan F1 RF. Keempat, model tanpa seleksi fitur (56 fitur) belum dievaluasi dengan protokol yang sama. Penelitian lanjutan perlu menyertakan baseline 56 fitur, menjalankan seluruh metode pada satu perangkat, menambah jumlah _seed_, dan mengoptimasi ambang keputusan di dalam _fold_ dalam.
+Penelitian ini memiliki beberapa keterbatasan. Pertama, waktu komputasi diukur pada perangkat yang berbeda sehingga efisiensi antarmetode belum dapat dibandingkan. Kedua, hanya tiga _seed_ yang dipakai, dan sebagian selisih antarmetode pada KNN (0,001–0,010 F1) berada pada orde yang sama dengan variasi akibat RNG _optimizer_ (sekitar 0,005; Subbagian V-E). Ketiga, ambang keputusan tetap 0,5 merugikan F1 RF. Keempat, F1 seluruh model masih di bawah F1 tebakan semua _churn_ (#S.trivial.all_churn). Penelitian lanjutan perlu menjalankan seluruh metode pada satu perangkat, menambah jumlah _seed_, dan mengoptimasi ambang keputusan di dalam _fold_ dalam.
 
 #v(4pt)
 #heading(numbering: none, level: 1)[Ketersediaan Kode]

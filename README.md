@@ -19,6 +19,7 @@ Seluruh metode memakai protokol yang sama: nested stratified CV 3×3, seed `[42,
 │   ├── runners/                        # Eksperimen per algoritma
 │   │   ├── run_bpso.py, bpso_experiment.ipynb
 │   │   ├── run_sa.py, sa_experiment.ipynb
+│   │   ├── run_baseline.py             # Pembanding tanpa seleksi (semua 56 fitur)
 │   │   ├── gwo_experiment.ipynb        # GWO biner (dapat dijalankan lokal/Kaggle/Colab)
 │   │   ├── ga_experiment.ipynb         # GA + analisis SHAP untuk GA-RF
 │   │   ├── gwo_sa_experiment.ipynb     # Hibrida GWO + SA
@@ -57,6 +58,7 @@ Script CLI (default: dataset `data/raw/cell2cell.csv`, keluaran `results/main/`)
 ```bash
 python src/runners/run_sa.py
 python src/runners/run_bpso.py
+python src/runners/run_baseline.py   # pembanding 56 fitur
 ```
 
 SA memakai suhu awal `0.005` dan pendinginan geometrik `T *= 0.97`, dengan 1 evaluasi awal + 99 tetangga per fold. Hasil per fold tersimpan otomatis; jalankan perintah yang sama untuk melanjutkan. Jika mengubah setelan, gunakan `--out-dir` baru agar hasil tidak tercampur dengan checkpoint lama.

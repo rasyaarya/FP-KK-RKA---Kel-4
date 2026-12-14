@@ -207,6 +207,36 @@ def environment() -> dict:
     return env
 
 
+def baseline(folds: pd.DataFrame) -> dict:
+    """Pembanding semua 56 fitur, dipasangkan per (seed, fold) dengan tiap metode."""
+    base = pd.read_csv(RESULTS_MAIN / "results_baseline_folds.csv")
+    base["classifier"] = base["classifier"].str.upper()
+    assert len(base) == 18 and base["n_features"].eq(56).all()
+    out = {}
+    for clf in CLASSIFIERS:
+        b = base[base.classifier == clf].set_index(["seed", "outer_fold"]).sort_index()
+        per_seed = b.groupby(level="seed")[METRICS].mean()
+        row = {}
+        for met in METRICS:
+            mu, sd = per_seed[met].mean(), per_seed[met].std()
+            row[met] = {"mean": mu, "std": sd, "txt": f"{fmt(mu, DIGITS[met])} ± {fmt(sd, DIGITS[met])}",
+                        "m": fmt(mu, DIGITS[met])}
+        row["vs"] = {}
+        for m in METHODS.values():
+            d = folds[(folds.classifier == clf) & (folds.method == m)].set_index(["seed", "outer_fold"]).sort_index()
+            assert d.index.equals(b.index)
+            row["vs"][m] = {met: {"delta": dfmt((d[met] - b[met]).mean()), "wins": int((d[met] > b[met]).sum()),
+                                  "p": pfmt(stats.wilcoxon(d[met], b[met]).pvalue)} for met in ["f1", "roc_auc"]}
+        out[clf] = row
+    return out
+
+
+def trivial_f1() -> dict:
+    """F1 churn tebakan tanpa model, dari proporsi kelas."""
+    rate = float(pd.read_csv(DATA_CSV, usecols=["Churn"])["Churn"].mean())
+    return {"all_churn": fmt(2 * rate / (1 + rate), 3), "random": fmt(rate, 3)}
+
+
 # ------------------------------------------------------------------ grafik
 def style() -> None:
     plt.rcParams.update({
@@ -305,6 +335,8 @@ def main() -> None:
         "ranges": ranges(summary["main"]),
         "tuning": tuning(),
         "environment": environment(),
+        "baseline": baseline(folds),
+        "trivial": trivial_f1(),
         "class_counts": {str(k): int(v) for k, v in pd.read_csv(DATA_CSV, usecols=["Churn"])["Churn"].value_counts().items()},
     }
     (OUT / "paper_stats.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1, default=float),

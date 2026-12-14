@@ -1,4 +1,4 @@
-"""Simulated Annealing feature selection on Cell2Cell (EXPERIMENT_RULES.md)."""
+"""Simulated Annealing feature selection on Cell2Cell (protokol eksperimen kelompok)."""
 
 from __future__ import annotations
 

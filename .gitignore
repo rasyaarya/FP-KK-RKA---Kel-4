@@ -18,7 +18,6 @@ desktop.ini
 
 # Keluaran yang dapat dibuat ulang dari notebook (bukan hasil resmi)
 results/reruns/
-results/analysis/presentasi_cell2cell/
 results/tuning/*_smoke/
 results/main/*_smoke.*
 results/figures/*_smoke.*

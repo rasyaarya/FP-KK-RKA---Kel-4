@@ -1,6 +1,6 @@
 """
 Binary Particle Swarm Optimization (BPSO) feature selection experiment.
-Follows Kennedy & Eberhart (1997), main.typ, and EXPERIMENT_RULES.md:
+Follows Kennedy & Eberhart (1997), main.typ, and protokol eksperimen kelompok:
 - 10 particles x 10 iterations = 100 fitness evaluations (exact budget)
 - Velocity update with inertia w, cognitive c1, social c2, clamped to [-v_max, v_max]
 - Sigmoid transfer function: P(bit_j = 1) = 1 / (1 + exp(-v_j))

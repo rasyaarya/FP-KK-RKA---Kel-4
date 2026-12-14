@@ -1,15 +1,15 @@
 # Final Project Kecerdasan Komputasional — Kelompok 4
 
-Perbandingan 5 metode seleksi fitur (**GWO biner, SA, BPSO, GA, dan Hibrida BPSO + SA**) pada 2 model klasifikasi (**KNN `k=5`** dan **Random Forest**) untuk prediksi *churn* pelanggan telekomunikasi (`cell2cell.csv`, 51.047 baris, 56 fitur prediktor).
+Perbandingan 5 metode seleksi fitur (**GWO biner, SA, BPSO, GA, dan Hibrida GWO + SA**) pada 2 model klasifikasi (**KNN `k=5`** dan **Random Forest**) untuk prediksi *churn* pelanggan telekomunikasi (`cell2cell.csv`, 51.047 baris, 56 fitur prediktor).
 
-## Aturan Wajib Eksperimen
-Sebelum menulis atau menjalankan kode, **wajib baca dan patuhi [EXPERIMENT_RULES.md](EXPERIMENT_RULES.md)** agar seluruh hasil anggota kelompok 100% setara dan dapat langsung digabung ke Tabel 3 di `report/typst/main.typ`.
+## Protokol Eksperimen
+Seluruh metode memakai protokol yang sama: nested stratified CV 3×3, seed `[42, 123, 456]`, tepat 100 evaluasi *fitness* per outer fold, prapemrosesan hanya di-*fit* pada data latih, tanpa *resampling*. Rinciannya ada di Bagian IV `report/typst/main.pdf`.
 
 ## Struktur Repositori
 
 ```text
 .
-├── README.md, EXPERIMENT_RULES.md, requirements.txt, .gitignore
+├── README.md, requirements.txt, .gitignore
 ├── data/raw/cell2cell.csv              # Dataset resmi (target `Churn` + 56 fitur)
 ├── src/
 │   ├── utils/
@@ -25,8 +25,7 @@ Sebelum menulis atau menjalankan kode, **wajib baca dan patuhi [EXPERIMENT_RULES
 │   │   ├── ga_hyperparameter_tuning.ipynb
 │   │   └── gwo_sa_hyperparameter_tuning.ipynb
 │   └── analysis/
-│       └── perbandingan_cell2cell.ipynb  # Tabel & grafik perbandingan antar-metode untuk slide
-├── tests/test_run_sa.py                # Unit test optimizer SA
+│       └── build_paper_assets.py   # Angka & grafik laporan dari results/main/
 ├── results/
 │   ├── main/                           # Hasil resmi: results_<metode>_folds.csv & _summary.json
 │   │                                   # (+ konvergensi GA/GWO-SA, per-seed GA, fitur terpilih BPSO)
@@ -35,9 +34,8 @@ Sebelum menulis atau menjalankan kode, **wajib baca dan patuhi [EXPERIMENT_RULES
 │   ├── analysis/                       # Komparasi GWO–BPSO, feature importance & SHAP GA-RF (shap_ga_rf/)
 │   └── figures/                        # Grafik konvergensi, perbandingan F1, SHAP
 └── report/
-    ├── typst/                          # main.typ, references.bib, main.pdf
-    │   └── assets/                     # Flowchart IEEE (16:9)
-    └── slides/                         # slides.html, Final Project KK.pdf
+    └── typst/                          # main.typ, references.bib, main.pdf
+        └── assets/                     # paper_stats.json & grafik SVG (dibuat otomatis)
 ```
 
 Semua script dan notebook menentukan lokasi file lewat `src/utils/paths.py` (relatif terhadap root repositori), sehingga dapat dijalankan dari folder mana pun di dalam repositori.
@@ -71,19 +69,14 @@ Notebook di `src/runners/` dibuka langsung dari folder tersebut (Jupyter/VS Code
 
 Metode baru mengikuti pola `src/runners/run_bpso.py`: panggil `run_nested_cv_experiment` dari `experiment_core.py` dengan `csv_path=DATA_CSV` dan `out_dir=RESULTS_MAIN` sehingga menghasilkan `results/main/results_<metode>_folds.csv` & `results/main/results_<metode>_summary.json`.
 
-## Pengujian
+## Kompilasi Laporan
 
 ```bash
-python -m unittest discover -s tests
-```
-
-## Kompilasi Laporan & Slide
-
-```bash
+python src/analysis/build_paper_assets.py   # angka (paper_stats.json) & grafik dari results/main/
 cd report/typst
-typst compile main.typ           # menghasilkan report/typst/main.pdf
+typst compile main.typ                      # menghasilkan report/typst/main.pdf
 ```
 
-Slide presentasi: buka `report/slides/slides.html` di browser.
+Laporan berformat makalah konferensi IEEE (A4, dua kolom). Semua tabel dan angka hasil dibaca dari `report/typst/assets/paper_stats.json`, jadi jalankan ulang script di atas setiap kali isi `results/main/` berubah.
 
 Sebelum `git push`, selalu jalankan `git pull --rebase` terlebih dahulu.
